@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { Check, ChevronDown, ChevronRight, Edit3, Server, Star, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Edit3, Star, Trash2, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 
 import { Button } from '@/shared/ui';
@@ -116,10 +116,8 @@ function SidebarProjectItem({
   // Project identity is tracked by the DB-assigned `projectId` everywhere
   // after the projectName → projectId migration.
   const isSelected = selectedProject?.projectId === project.projectId;
-  const isRemoteProject = Boolean(project.fullPath?.startsWith('ssh://'));
-  const totalSessionCount = Number(project.sessionMeta?.total ?? sessions.length);
   const sessionCountDisplay = getSessionCountDisplay(project, sessions);
-  const sessionCountLabel = `${sessionCountDisplay} session${totalSessionCount === 1 ? '' : 's'}`;
+  const sessionCountLabel = t('projects.chatTotal', { value: sessionCountDisplay });
   const taskStatus = getTaskIndicatorStatus(project, mcpServerStatus);
   const mobileRenameInputRef = useRef<HTMLInputElement>(null);
 
@@ -169,7 +167,7 @@ function SidebarProjectItem({
         <div className="bg-background">
           <div
             className={cn(
-              'p-3 mx-3 my-1 rounded-xl bg-card border border-border/50 active:scale-[0.98] transition-all duration-150',
+              'px-2 py-2 my-1 rounded-lg border border-transparent active:scale-[0.98] transition-all duration-150',
               isSelected && 'bg-primary/[0.07] border-primary/30',
               isStarred &&
                 !isSelected &&
@@ -178,7 +176,7 @@ function SidebarProjectItem({
             onClick={toggleProject}
           >
             <div className="flex items-center justify-between">
-              <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 <button
                   className={cn(
                     'w-8 h-8 rounded-lg flex items-center justify-center active:scale-90 transition-all duration-150 border',
@@ -235,15 +233,8 @@ function SidebarProjectItem({
                     <>
                       <div className="flex min-w-0 flex-1 items-center justify-between">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          {isRemoteProject && (
-                            <span
-                              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300"
-                              title={project.fullPath}
-                            >
-                              <Server className="h-3 w-3" />
-                            </span>
-                          )}
                           <h3 className="truncate text-sm font-normal text-foreground">{project.displayName}</h3>
+                          <span className="shrink-0 rounded-md bg-muted/60 px-1.5 text-[11px] tabular-nums text-muted-foreground" aria-label={sessionCountLabel}>{sessionCountDisplay}</span>
                         </div>
                         {tasksEnabled && (
                           <TaskIndicator
@@ -253,7 +244,7 @@ function SidebarProjectItem({
                           />
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground">{sessionCountLabel}</p>
+
                     </>
                   )}
                 </div>
@@ -322,20 +313,20 @@ function SidebarProjectItem({
         <Button
           variant="ghost"
           className={cn(
-            'flex w-full justify-between p-2 pr-2.5 h-auto rounded-xl font-normal transition-colors hover:bg-accent/60',
+            'flex w-full justify-between px-2 py-1.5 min-h-9 h-auto rounded-lg font-normal transition-colors hover:bg-accent/60',
             !nested && 'sticky top-0 z-10',
             isSelected
-              ? 'bg-primary/[0.07] text-foreground ring-1 ring-primary/15'
+              ? 'bg-primary/10 text-foreground'
               : isStarred
-                ? 'bg-background hover:bg-accent/50'
-                : 'bg-background',
+                ? 'bg-transparent hover:bg-accent/50'
+                : nested ? 'bg-transparent' : 'bg-background',
             isStarred &&
               !isSelected &&
               'bg-yellow-50/50 dark:bg-yellow-900/10 hover:bg-yellow-100/50 dark:hover:bg-yellow-900/20',
           )}
           onClick={selectAndToggleProject}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <div
               className={cn(
                 'w-6 h-6 flex items-center justify-center rounded cursor-pointer transition-all duration-200',
@@ -384,24 +375,11 @@ function SidebarProjectItem({
                   </div>
                 </div>
               ) : (
-                <div>
-                  <div className="flex min-w-0 items-center gap-1.5 text-sm font-normal text-foreground" title={project.displayName}>
-                    {isRemoteProject && (
-                      <span
-                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300"
-                        title={project.fullPath}
-                      >
-                        <Server className="h-3 w-3" />
-                      </span>
-                    )}
-                    <span className="truncate">{project.displayName}</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground" title={project.fullPath}>
-                    {t('projects.sessionCount', {
-                      count: totalSessionCount,
-                      defaultValue: totalSessionCount === 1 ? '{{count}} session' : '{{count}} sessions',
-                    })}
-                  </div>
+                <div className="flex min-w-0 items-center gap-2" title={project.fullPath}>
+                  <span className="truncate text-sm font-medium">{project.displayName}</span>
+                  <span className="shrink-0 rounded-md bg-muted/60 px-1.5 text-[11px] tabular-nums text-muted-foreground" aria-label={sessionCountLabel}>
+                    {sessionCountDisplay}
+                  </span>
                 </div>
               )}
             </div>

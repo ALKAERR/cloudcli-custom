@@ -1,4 +1,4 @@
-import { useManualProjects } from './manualProjects';
+import { useManualProjects } from '@/modules/sidebar/manualProjects';
 import { memo, useMemo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -72,7 +72,7 @@ function Sidebar({
   const { t } = useTranslation(['sidebar', 'common']);
   const { isPWA } = useDeviceSettings({ trackMobile: false });
   const [remoteHosts, setRemoteHosts] = useState<RemoteHost[]>([]);
-  const { updateAvailable, restartRequired, latestVersion, currentVersion, releaseInfo, installMode } = useVersionCheck(
+  const { restartRequired, latestVersion, currentVersion, releaseInfo, installMode } = useVersionCheck(
     'siteboon',
     'claudecodeui',
   );
@@ -305,7 +305,7 @@ function Sidebar({
         <SidebarCollapsed
           onExpand={handleExpandSidebar}
           onShowSettings={onShowSettings}
-          updateAvailable={updateAvailable}
+          updateAvailable={false}
           restartRequired={restartRequired}
           onShowVersionModal={() => setShowVersionModal(true)}
           t={t}
@@ -385,7 +385,7 @@ function Sidebar({
             isRefreshing={isRefreshing}
             onCreateProject={() => setShowNewProject(true)}
             onCollapseSidebar={handleCollapseSidebar}
-            updateAvailable={updateAvailable}
+            updateAvailable={false}
             restartRequired={restartRequired}
             releaseInfo={releaseInfo}
             latestVersion={latestVersion}

@@ -234,14 +234,14 @@ export default function SidebarProjectList({
       <button
         type="button"
         onClick={input.onToggle}
-        className="sticky top-0 z-20 flex w-full items-center gap-2.5 rounded-xl border border-border/50 bg-card/95 px-2.5 py-2 text-left shadow-sm backdrop-blur transition-colors hover:bg-accent/60"
+        className="sticky top-0 z-20 flex w-full items-center gap-2.5 rounded-lg bg-card px-2 py-2 text-left transition-colors hover:bg-accent/60"
       >
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
           <Icon className="h-3.5 w-3.5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-foreground">{input.title}</span>
-          <span className="block truncate text-[10px] text-muted-foreground">{input.subtitle}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">{input.subtitle}</span>
         </span>
         {input.collapsed
           ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -251,7 +251,7 @@ export default function SidebarProjectList({
   };
 
   return (
-    <div className="pb-safe-area-inset-bottom md:space-y-1">
+    <div className="px-2 pb-safe-area-inset-bottom md:space-y-2">
       {showProjects && (
         <div className="flex items-center justify-between px-4 pb-1 pt-2 md:px-2">
           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/60">
@@ -282,7 +282,7 @@ export default function SidebarProjectList({
 
                 {!collapsed && (
                   group.projects.length > 0 ? (
-                    <div className="ml-3 space-y-1 border-l border-border/60 pl-1.5">
+                    <div className="ml-5 space-y-0.5 border-l border-border/50 pl-1">
                       {group.projects.map(renderProject)}
                     </div>
                   ) : (
@@ -312,7 +312,7 @@ export default function SidebarProjectList({
                 onToggle: () => setLocalCollapsed((current) => !current),
               })}
               {!localCollapsed && (
-                <div className="ml-3 space-y-1 border-l border-border/60 pl-1.5">
+                <div className="ml-5 space-y-0.5 border-l border-border/50 pl-1">
                   {localProjects.map(renderProject)}
                 </div>
               )}

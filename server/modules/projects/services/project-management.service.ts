@@ -37,7 +37,7 @@ type ProjectApiView = {
 };
 
 type CreateProjectServiceResult = {
-  outcome: 'created' | 'reactivated_archived';
+  outcome: 'created' | 'reactivated_archived' | 'existing';
   project: ProjectApiView;
 };
 
@@ -112,14 +112,7 @@ export async function createProject(
   const normalizedCustomName = resolveDisplayName(input.customName ?? null, resolvedProjectPath);
   const persistedProject = dependencies.persistProjectPath(resolvedProjectPath, normalizedCustomName);
 
-  if (persistedProject.outcome === 'active_conflict') {
-    throw new AppError('Project path already exists and is active', {
-      code: 'PROJECT_ALREADY_EXISTS',
-      statusCode: 409,
-      details: `Project path already exists: ${resolvedProjectPath}`,
-    });
-  }
-
+  // Session discovery can register a path before the user adds it to the sidebar.
   const projectRow = persistedProject.project ?? dependencies.getProjectByPath(resolvedProjectPath);
   if (!projectRow) {
     throw new AppError('Failed to resolve project after creation', {
@@ -128,9 +121,8 @@ export async function createProject(
     });
   }
 
-  // Archived rows intentionally remain archived when reused, as requested.
   return {
-    outcome: persistedProject.outcome,
+    outcome: persistedProject.outcome === 'active_conflict' ? 'existing' : persistedProject.outcome,
     project: mapProjectRowToApiView(projectRow),
   };
 }

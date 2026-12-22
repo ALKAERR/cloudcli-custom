@@ -1578,7 +1578,7 @@ export type WorktreeProjectGateway = {
     projectPath: string;
     customName: string;
   }): Promise<{
-    outcome: 'created' | 'reactivated_archived';
+    outcome: 'created' | 'reactivated_archived' | 'existing';
     project: { projectId: string };
   }>;
   restoreProject(projectId: string): void | Promise<void>;

@@ -30,7 +30,7 @@ function ProjectWorkspaceShell({
       {embedded && <EmbeddedSessionBridge />}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!embedded && <div className="flex shrink-0 items-start border-b border-border"><div className="min-w-0 flex-1"><AgentOverview /></div><SplitAgentWorkspace /></div>}
+        {!embedded && <div className="flex shrink-0 flex-wrap items-start justify-end border-b border-border"><div className="min-w-0 flex-[1_0_9rem]"><AgentOverview /></div><SplitAgentWorkspace /></div>}
         <div className="min-h-0 flex-1">
           <ProjectMainRegion
             isMobile={isMobile}

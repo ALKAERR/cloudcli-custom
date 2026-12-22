@@ -17,7 +17,7 @@ vi.mock('@/modules/auth', () => ({ useAuth: () => ({ user: { id: state.userId } 
 vi.mock('@/shared/api', () => ({ api: { remoteHosts: { list: vi.fn() }, user: { savePreferences: vi.fn().mockResolvedValue({}) } }, readApiJson: async () => ({ hosts: [{ host_id: 'host-b', name: 'Build server', username: 'dev', hostname: 'build', port: 22 }] }) }));
 vi.mock('@/shared/context/SessionProtectionContext', () => ({ useProcessingSessions: () => state.activities }));
 vi.mock('@/modules/project-workspace/context/ProjectsStateContext', () => ({
-  useProjectSidebarState: () => ({ sidebarSharedProps: { projects: state.projects, onRefresh: state.refresh, onLoadMoreSessions: state.more } }),
+  useProjectSidebarState: () => ({ sidebarSharedProps: { selectedProject: state.projects[1], selectedSession: state.projects[1].sessions[0], projects: state.projects, onRefresh: state.refresh, onLoadMoreSessions: state.more } }),
 }));
 
 beforeEach(async () => {
@@ -275,4 +275,18 @@ test('workspace switching hides unrelated panes without destroying them and can 
   expect(screen.getByTitle('Conversation Remote task').closest('section')!.classList.contains('hidden')).toBe(true);
   expect(screen.getByRole('heading', { name: 'Local only 1' })).toBeTruthy();
   localStorage.removeItem('cloudcli:split-panes:8:saved');
+});
+
+test('adds the current remote chat without opening split view and reuses its pane', async () => {
+  render(<SplitAgentWorkspace />);
+  fireEvent.click(screen.getByRole('button', { name: 'Add to split view' }));
+  expect(document.querySelector('dialog[open]')).toBeNull();
+  expect(document.querySelector('iframe')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Open in split view' }));
+  const frame = document.querySelector('iframe');
+  expect(frame?.getAttribute('src')).toBe('/session/b?splitPane=1');
+  fireEvent.click(await screen.findByRole('button', { name: 'Back to workspace' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open in split view' }));
+  expect(document.querySelectorAll('iframe')).toHaveLength(1);
+  expect(document.querySelector('iframe')).toBe(frame);
 });

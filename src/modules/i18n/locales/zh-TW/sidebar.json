@@ -1,5 +1,6 @@
 {
   "projects": {
+    "chatTotal": "{{value}} 個對話",
     "title": "專案",
     "newProject": "新增專案",
     "deleteProject": "移除專案",

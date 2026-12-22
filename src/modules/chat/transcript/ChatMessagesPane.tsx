@@ -28,6 +28,8 @@ import QuoteSelectionMenu from '@/modules/chat/transcript/QuoteSelectionMenu';
  * near the viewport. Covers a bit more than one screen of typical rows.
  */
 const INITIAL_MOUNTED_TAIL_ROWS = 30;
+// Keep recent rows visible even if the observer still reports a hidden tab.
+const ALWAYS_MOUNTED_TAIL_ROWS = 8;
 
 type ChatMessagesPaneProps = {
   scrollContainerRef: RefObject<HTMLDivElement>;
@@ -307,10 +309,18 @@ function ChatMessagesPane({
             let prevMessage: ChatMessage | null = null;
             const rowCount = groupedVisibleMessages.length;
 
+            let lastUserIndex = rowCount - 1;
+            while (lastUserIndex >= 0) {
+              const row = groupedVisibleMessages[lastUserIndex];
+              if (!isToolGroupItem(row) && row.type === 'user') break;
+              lastUserIndex--;
+            }
+
             return groupedVisibleMessages.map((item, index) => {
               // Rows near the tail mount their content on first commit so the
               // initial scroll-to-bottom measures real heights; older rows
               // start as placeholders and mount when scrolled toward.
+              const keepMounted = index === lastUserIndex || index >= rowCount - ALWAYS_MOUNTED_TAIL_ROWS;
               const initiallyNearViewport = index >= rowCount - INITIAL_MOUNTED_TAIL_ROWS;
 
               if (isToolGroupItem(item)) {
@@ -320,7 +330,7 @@ function ChatMessagesPane({
                 return (
                   <LazyMessageRow
                     key={`tool-group-${getMessageKey(item.messages[0])}`}
-                    lazyRows={lazyRows}
+                    lazyRows={keepMounted ? null : lazyRows}
                     timestamp={item.timestamp}
                     initiallyNearViewport={initiallyNearViewport}
                   >
@@ -347,7 +357,7 @@ function ChatMessagesPane({
               return (
                 <LazyMessageRow
                   key={getMessageKey(item)}
-                  lazyRows={lazyRows}
+                  lazyRows={keepMounted ? null : lazyRows}
                   timestamp={item.timestamp}
                   initiallyNearViewport={initiallyNearViewport}
                   // A side question's answer is the bottom half of the aside

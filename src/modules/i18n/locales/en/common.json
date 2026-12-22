@@ -518,6 +518,8 @@
     "reviewHeading": "Task review"
   },
   "splitWorkspace": {
+    "addCurrent": "Add to split view",
+    "viewCurrent": "Open in split view",
     "showAll": "Show all windows",
     "library": "Workspaces",
     "rename": "Rename pane",

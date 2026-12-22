@@ -187,7 +187,7 @@ function SidebarSessionItem({
           aria-disabled={isSelecting && !isSelectable ? true : undefined}
           tabIndex={isSelecting ? 0 : undefined}
           className={cn(
-            'relative rounded-xl border bg-card p-2.5 transition-all duration-150 active:scale-[0.98]',
+            'relative rounded-lg border border-transparent bg-transparent p-2.5 transition-all duration-150 active:scale-[0.98]',
             isSelected ? 'bg-primary/[0.07] border-primary/30' : '',
             !isSelected && isProcessing
               ? 'border-border/60 bg-muted/20'
@@ -433,7 +433,7 @@ function SidebarSessionItem({
           aria-disabled={isSelecting && !isSelectable ? true : undefined}
           className={cn(
             buttonVariants({ variant: 'ghost' }),
-            'h-auto w-full justify-start rounded-xl border bg-card p-2 text-left font-normal transition-all duration-150',
+            'h-auto w-full justify-start rounded-lg border border-transparent bg-transparent p-2 text-left font-normal transition-all duration-150',
             isSelecting ? 'pr-2' : pins ? 'pr-[4.5rem]' : 'pr-11',
             isSelected
               ? 'border-primary/30 bg-primary/[0.07] shadow-[inset_2px_0_0_0_hsl(var(--primary)/0.75)]'

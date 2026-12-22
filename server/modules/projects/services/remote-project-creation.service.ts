@@ -36,7 +36,7 @@ type RemoteProjectApiView = {
 export async function createRemoteProject(
   input: RemoteProjectInput,
   remoteProjects: RemoteProjectService,
-): Promise<{ outcome: 'created' | 'reactivated_archived'; project: RemoteProjectApiView }> {
+): Promise<{ outcome: 'created' | 'reactivated_archived' | 'existing'; project: RemoteProjectApiView }> {
   const parsed = parseRemoteProjectPath(input.projectPath);
   const hostId = input.hostId || parsed?.hostId || '';
   const requestedPath = parsed?.remotePath || input.projectPath;
@@ -68,14 +68,7 @@ export async function createRemoteProject(
     || resolved.remotePath;
 
   const persisted = projectsDb.createProjectPath(canonicalPath, displayName);
-  if (persisted.outcome === 'active_conflict') {
-    throw new AppError('Project path already exists and is active', {
-      code: 'PROJECT_ALREADY_EXISTS',
-      statusCode: 409,
-      details: `Project path already exists: ${canonicalPath}`,
-    });
-  }
-
+  // Session discovery can register a path before the user adds it to the sidebar.
   const projectRow = persisted.project ?? projectsDb.getProjectPath(canonicalPath);
   if (!projectRow) {
     throw new AppError('Failed to resolve project after creation', {
@@ -85,7 +78,7 @@ export async function createRemoteProject(
   }
 
   return {
-    outcome: persisted.outcome,
+    outcome: persisted.outcome === 'active_conflict' ? 'existing' : persisted.outcome,
     project: {
       projectId: projectRow.project_id,
       path: projectRow.project_path,

@@ -155,10 +155,11 @@ router.post(
     res.json({
       success: true,
       project: projectCreationResult.project,
-      message:
-        projectCreationResult.outcome === 'reactivated_archived'
-          ? 'Archived project path reused successfully'
-          : 'Project created successfully',
+      message: {
+        created: 'Project created successfully',
+        reactivated_archived: 'Archived project path reused successfully',
+        existing: 'Existing project reused successfully',
+      }[projectCreationResult.outcome],
     });
   }),
 );

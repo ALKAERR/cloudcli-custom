@@ -333,6 +333,8 @@
     "reviewHeading": "任务目标与验收"
   },
   "splitWorkspace": {
+    "addCurrent": "加入分割畫面",
+    "viewCurrent": "在分割畫面中查看",
     "showAll": "顯示所有視窗",
     "library": "工作空間",
     "rename": "重新命名分屏",

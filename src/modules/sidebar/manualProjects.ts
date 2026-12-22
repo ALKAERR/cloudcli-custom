@@ -1,19 +1,23 @@
 import { useSyncExternalStore } from 'react';
 
 const key = 'cloudui.manualProjects.v2';
+const defaults = [
+  '0ae730ed-8b36-4625-8e18-4ce836db816a', // dshpentest
+  '27773f9f-12fc-4129-bdab-7f7c97cf1c65', // gate-lab
+];
 function read() {
   try {
     const stored = localStorage.getItem(key);
     if (stored === null) {
       const previous = JSON.parse(localStorage.getItem('cloudui.manualProjects.v1') || '[]');
-      const merged = new Set<string>(Array.isArray(previous) ? previous : []);
+      const merged = new Set<string>([...defaults, ...(Array.isArray(previous) ? previous : [])]);
       try { localStorage.setItem(key, JSON.stringify([...merged])); } catch { /* memory only */ }
       return merged;
     }
     const ids = JSON.parse(stored);
     if (Array.isArray(ids)) return new Set<string>(ids);
   } catch { /* storage unavailable */ }
-  return new Set<string>();
+  return new Set(defaults);
 }
 let ids = read();
 const listeners = new Set<() => void>();

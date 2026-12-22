@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-
 import { Check, Columns3, ExternalLink, Maximize2, Minimize2, Pencil, Plus, RefreshCw, FolderOpen, X } from 'lucide-react';
 
 import { createLocalUiId } from '@/shared/utils';
-
 import { setWorkspaceVisibility } from '@/shared/hooks/useWorkspaceVisibility';
 import { useAuth } from '@/modules/auth';
 import { useProjectSidebarState } from '@/modules/project-workspace/context/ProjectsStateContext';
 import { useProcessingSessions } from '@/shared/context/SessionProtectionContext';
 import { api, readApiJson } from '@/shared/api';
 import { REMOTE_HOSTS_CHANGED_EVENT, OPEN_SPLIT_WORKSPACE_EVENT } from '@/shared/constants';
-import type { RemoteHost, SplitWorkspacePane as Pane } from '@/shared/types';
+import type { Project, ProjectSession, RemoteHost, SplitWorkspacePane as Pane } from '@/shared/types';
 import SavedSplitWorkspaces from '@/modules/project-workspace/SavedSplitWorkspaces';
 
 
@@ -129,7 +127,7 @@ function SplitWorkspace({ storageKey }: { storageKey: string }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!visited) return;
+    if (!visited && !group) return;
     try { sessionStorage.setItem(`${storageKey}:layout`, JSON.stringify({ columns, pickerOpen, group })); }
     catch { setStorageError(true); }
   }, [columns, pickerOpen, group, storageKey, visited]);
@@ -188,12 +186,19 @@ function SplitWorkspace({ storageKey }: { storageKey: string }) {
   const hostNames = new Map(hosts.map((host) => [host.host_id, `${host.name} · ${host.username}@${host.hostname}:${host.port}`]));
 
   const hostName = (path: string) => getHostId(path) === 'local' ? label('local') : hostNames.get(getHostId(path)) ?? getHostId(path);
-  const rows = sidebar.projects.flatMap((project) => (project.sessions ?? []).map((session) => ({
-    id: JSON.stringify([project.projectId, session.id]), sessionId: session.id, initialSessionId: session.id,
-    projectId: project.projectId, title: session.summary || session.title || session.name || session.id,
-    path: project.fullPath || project.path || '', projectName: project.displayName,
-    provider: session.__provider || session.provider || 'Agent',
-  })));
+  function makePane(project: Project, session: ProjectSession): Pane {
+    return {
+      id: JSON.stringify([project.projectId, session.id]), sessionId: session.id, initialSessionId: session.id,
+      projectId: project.projectId, title: session.summary || session.title || session.name || session.id,
+      path: project.fullPath || project.path || '', projectName: project.displayName,
+      provider: session.__provider || session.provider || 'Agent',
+    };
+  }
+  const rows = sidebar.projects.flatMap((project) => (project.sessions ?? []).map((session) => makePane(project, session)));
+  const currentPane = sidebar.selectedProject && sidebar.selectedSession?.id
+    ? makePane(sidebar.selectedProject, sidebar.selectedSession) : null;
+  const currentIncluded = visiblePanes.some((pane) => pane.sessionId === currentPane?.sessionId);
+  const currentLabel = label(currentIncluded ? 'viewCurrent' : 'addCurrent');
   const serverIds = [...new Set([...hosts.map((host) => host.host_id), ...rows.map((row) => getHostId(row.path)), ...panes.map((pane) => getHostId(pane.path))])].sort();
   const newServerIds = serverIds.filter((id) => !serverHues.has(id));
   if (newServerIds.length) {
@@ -237,7 +242,32 @@ function SplitWorkspace({ storageKey }: { storageKey: string }) {
     if (focusedId === id) setFocusedId(null);
   };
 
+  function includePane(row: Pane) {
+    const existing = panes.find((pane) => pane.sessionId === row.sessionId);
+    if (!existing) savePanes([...panes, row]);
+    const id = existing?.id ?? row.id;
+    if (group && !group.paneIds.includes(id)) setGroup({ ...group, paneIds: [...group.paneIds, id] });
+    setFocusedId(null);
+  }
+
   return <>
+    {currentPane && (
+      <button type="button" className={`${button} my-0.5 shrink-0 border-primary/30 bg-primary/10 px-2 font-medium text-primary`} title={currentLabel} aria-label={currentLabel}
+        onClick={() => {
+          if (!currentIncluded) {
+            includePane(currentPane);
+            return;
+          }
+          setFocusedId(null);
+          setLibraryOpen(false);
+          setPickerOpen(false);
+          setVisited(true);
+          setSplitOpen(true);
+          dialogRef.current?.showModal();
+        }}>
+        {currentIncluded ? <Check size={16} /> : <Plus size={16} />}<span>{currentLabel}</span>
+      </button>
+    )}
     <button type="button" className={`${button} mx-1 my-0.5 shrink-0 bg-primary/10 text-primary`} onClick={() => {
       setVisited(true);
       setSplitOpen(true);
@@ -309,7 +339,7 @@ function SplitWorkspace({ storageKey }: { storageKey: string }) {
               {filtered.map((row) => {
                 const added = panes.some((pane) => pane.sessionId === row.sessionId);
                 const active = activities.get(row.sessionId);
-                return <button key={row.id} style={serverStyle(row.path)} className="split-server-option w-full space-y-1 rounded-xl border border-border p-3 text-left hover:bg-muted disabled:opacity-60" disabled={added} aria-label={`${label(added ? 'added' : 'add')} ${row.title}`} onClick={() => { savePanes([...panes, row]); setGroup((current) => current ? { ...current, paneIds: [...current.paneIds, row.id] } : null); setFocusedId(null); }}>
+                return <button key={row.id} style={serverStyle(row.path)} className="split-server-option w-full space-y-1 rounded-xl border border-border p-3 text-left hover:bg-muted disabled:opacity-60" disabled={added} aria-label={`${label(added ? 'added' : 'add')} ${row.title}`} onClick={() => { includePane(row); }}>
                   <p className="split-server-label truncate text-xs" title={row.path}>{hostName(row.path)} / {row.projectName}</p><p className="line-clamp-2 text-sm font-medium">{row.title}</p><p className="text-xs text-muted-foreground">{row.provider} · {label(added ? 'added' : active ? active.background ? 'background' : 'running' : 'idle')}</p>
                 </button>;
               })}

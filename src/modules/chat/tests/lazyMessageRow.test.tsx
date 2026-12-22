@@ -51,9 +51,11 @@ function fireIntersection(
 
 function Harness({
   initiallyNearViewport,
+  keepMounted = false,
   content = <span data-testid="row-content">expensive content</span>,
 }: {
   initiallyNearViewport: boolean;
+  keepMounted?: boolean;
   content?: ReactNode;
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ function Harness({
   return (
     <div ref={scrollContainerRef}>
       <LazyMessageRow
-        lazyRows={lazyRows}
+        lazyRows={keepMounted ? null : lazyRows}
         timestamp="2026-01-01T00:00:00.000Z"
         initiallyNearViewport={initiallyNearViewport}
       >
@@ -123,6 +125,13 @@ describe('LazyMessageRow', () => {
     const wrapper = container.querySelector('[data-message-timestamp="2026-01-01T00:00:00.000Z"]');
     expect(wrapper).not.toBeNull();
     expect((wrapper as HTMLElement).style.height).not.toBe('');
+  });
+
+  it('restores a hidden placeholder immediately when it becomes the latest question', () => {
+    vi.stubGlobal('IntersectionObserver', StubIntersectionObserver);
+    const { rerender, getByText } = render(<Harness initiallyNearViewport={false} />);
+    rerender(<Harness initiallyNearViewport={false} keepMounted content={<span>没有啊</span>} />);
+    expect(getByText('没有啊')).toBeTruthy();
   });
 
   it('unmounts to a placeholder of the measured height and remounts when near again', () => {
